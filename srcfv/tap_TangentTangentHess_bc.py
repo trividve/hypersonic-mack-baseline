@@ -83,8 +83,8 @@ for file in files:
             
         
 # scheme
-##  fcompiler = " --fcompiler='intelem' "
-##  f90flags  = " --f90flags='-mcmodel=medium -funroll-loops -r8' --opt='-ipo -O3'"#"--f90flags='-mcmodel=medium -funroll-loops -fdefault-real-8' --opt='-O3'"
+##  fcompiler = " --fcompiler='gnu95' "
+##  f90flags  = " --f90flags='-mcmodel=medium -funroll-loops -fdefault-real-8' --opt='-O3'"#"--f90flags='-mcmodel=medium -funroll-loops -fdefault-real-8' --opt='-O3'"
 ##  options = fcompiler + f90flags
 ##  tn = 'f_dirlin'
 ##  exec_str = 'f2py -m %s -c %s %s' % (tn, s1, options)

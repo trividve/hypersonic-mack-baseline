@@ -1,0 +1,10 @@
+{
+  "Mach": 4.5,
+  "T0": 400.0,
+  "Runit": 3400000.0,
+  "ite": 10,
+  "date": "2026-10-03T01:16:39-05:00",
+  "exit_code": 0,
+  "command": "bash -c 'ulimit -s unlimited; export OMP_NUM_THREADS=1; cd /home/trivid/cfd/Broadcast; exec /home/trivid/miniforge3/envs/broadcast/bin/python card_bl2d_fv_npz_coarse.py'",
+  "state_file": "/home/trivid/cfd/Broadcast/Wksp/dnc_5_coarse/state_atcenter_ite10.dat"
+}

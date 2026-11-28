@@ -1,0 +1,70 @@
+{
+  "file": "/home/trivid/cfd/Broadcast/Wksp/dnc_5/state_atcenter_ite10.dat",
+  "im": 300,
+  "jm": 150,
+  "mach": 4.5,
+  "T0": 400.0,
+  "runit": 3400000.0,
+  "edge": {
+    "u_m_s": 1804.3597202331912,
+    "mu_pa_s": 2.2851609004978454e-05,
+    "rho_kg_m3": 0.0430598564940729,
+    "sound_m_s": 400.9688267184869
+  },
+  "stations": [
+    {
+      "station_m": 0.19971666666666663,
+      "delta99_m": 0.002945118225377279,
+      "delta99_estimate_m": 0.0027232241470180082,
+      "delta_ratio": 1.0814821205967382,
+      "wall_speed_m_s": 7.5658225587066745,
+      "near_wall_speed_m_s": 22.9805710576691,
+      "du_dy_per_s": 851640.9178137758,
+      "t_wall_k": 1804.1045471715095,
+      "t_freestream_top_k": 415.6437837973181,
+      "tau_measured_pa": 49.69699532764864,
+      "tau_estimate_pa": 44.979978416569864,
+      "tau_ratio": 1.104869256881215,
+      "u_edge_nd": 1.0337565813551488
+    },
+    {
+      "station_m": 0.3000166666666666,
+      "delta99_m": 0.004273654063807201,
+      "delta99_estimate_m": 0.0033377125033324773,
+      "delta_ratio": 1.280414073872525,
+      "wall_speed_m_s": 5.843642702444012,
+      "near_wall_speed_m_s": 17.7526689521771,
+      "du_dy_per_s": 657955.2073959373,
+      "t_wall_k": 1810.3526679854476,
+      "t_freestream_top_k": 407.82908812520606,
+      "tau_measured_pa": 38.468665999888785,
+      "tau_estimate_pa": 36.69895571714264,
+      "tau_ratio": 1.0482223607774073,
+      "u_edge_nd": 1.0365992542679787
+    },
+    {
+      "station_m": 0.4003166666666666,
+      "delta99_m": 0.004925875474971185,
+      "delta99_estimate_m": 0.0038554765924463806,
+      "delta_ratio": 1.2776307563692442,
+      "wall_speed_m_s": 5.066755074952342,
+      "near_wall_speed_m_s": 15.390447674695114,
+      "du_dy_per_s": 570367.9850153909,
+      "t_wall_k": 1813.7201772917624,
+      "t_freestream_top_k": 402.9966567685003,
+      "tau_measured_pa": 33.382267781280035,
+      "tau_estimate_pa": 31.770537421063437,
+      "tau_ratio": 1.0507303461334603,
+      "u_edge_nd": 1.0369459213398353
+    }
+  ],
+  "focus_station_m": 0.3000166666666666,
+  "delta99_m": 0.004273654063807201,
+  "delta99_estimate_m": 0.0033377125033324773,
+  "delta_ratio": 1.280414073872525,
+  "wall_speed_m_s": 5.843642702444012,
+  "tau_measured_pa": 38.468665999888785,
+  "tau_estimate_pa": 36.69895571714264,
+  "looks_wrong": false,
+  "sentence": "At 0.300 m the layer is 4.27 mm thick and the textbook estimate is 3.34 mm. Wall shear is 38.5 Pa against an estimate of 36.7 Pa. The thickness agrees within a factor of two."
+}

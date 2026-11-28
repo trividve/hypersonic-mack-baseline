@@ -23,8 +23,8 @@ libad = '/stck/ccontent/workspace/BL_2D/ADFirstAidKit'
 #libad = '../ADFirstAidKit'
 s1 += libad + '/adBuffer.f'
 
-fcompiler = " --fcompiler='intelem' "
-f90flags  = " --f90flags='-mcmodel=medium -funroll-loops -r8' --opt='-ipo -O3'"#"--f90flags='-mcmodel=medium -funroll-loops -fdefault-real-8' --opt='-O3'"
+fcompiler = " --fcompiler='gnu95' "
+f90flags  = " --f90flags='-mcmodel=medium -funroll-loops -fdefault-real-8' --opt='-O3'"#"--f90flags='-mcmodel=medium -funroll-loops -fdefault-real-8' --opt='-O3'"
 options = fcompiler + f90flags
 exec_str = 'f2py -m %s -c %s %s -L%s -ladStack' % (tn, s1, options, libad)
 os.system(exec_str)

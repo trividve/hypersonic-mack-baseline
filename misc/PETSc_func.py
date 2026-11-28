@@ -1580,7 +1580,7 @@ def eigPetsc3(comm,A,Qvol2,P,nev,typeEps=SLEPc.EPS.Type.ARNOLDI,tol=1e-4,verbose
   t_setop = t11 - t00
   # print 't set operator : ', t_setop
   # eps.setOperators(A) 
-  eps.setDimensions(nev=nev)
+  eps.setDimensions(nev=nev, ncv=max(3 * nev, 24))
   eps.setWhichEigenpairs(1) # largest magnitude
   # eps.setWhichEigenpairs(SLEPc.EPS.Which.LARGEST_MAGNITUDE) 
   eps.setTolerances(tol=tol,max_it=maxits)
@@ -1605,7 +1605,7 @@ def eigPetsc3(comm,A,Qvol2,P,nev,typeEps=SLEPc.EPS.Type.ARNOLDI,tol=1e-4,verbose
   vals = []
   vecs = []
   # for i in range(nconv):
-  for i in range(nev):  
+  for i in range(min(nev, nconv)):
     val = eps.getEigenpair(i, xr)
     vec = gatherVector2ArrayPetsc(xr,comm,broadcast=True)
     if rank == 0:

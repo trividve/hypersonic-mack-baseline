@@ -1,0 +1,48 @@
+{
+  "found": [
+    "resolvent_all.py",
+    "resolvent_all3D_1block.py",
+    "biglobal.py",
+    "biglobal_cyl.py",
+    "DzMatrix.py"
+  ],
+  "missing": [
+    "card_bl2d_stability.py"
+  ],
+  "can_take_tree": [
+    "biglobal.py",
+    "resolvent_all3D_1block.py"
+  ],
+  "cannot_take_tree": {
+    "resolvent_all.py": "The __main__ block reads hardcoded PETSc binaries, not tree300x150.npz.",
+    "biglobal_cyl.py": "Hardcoded cylinder directory BASEFLOW_CYL.",
+    "DzMatrix.py": "Matrix helper, not a driver for this flat-plate tree.",
+    "card_bl2d_stability.py": "Not in the repo."
+  },
+  "script_started": "biglobal.py",
+  "tree": "Wksp/dnc_5/tree300x150.npz",
+  "nev": 4,
+  "target": -0.1,
+  "wave": 0.0,
+  "grid_window": {
+    "xmin": 852889.9999999998,
+    "xmax": 1187223.333333333,
+    "ymin": 30.465441176765758,
+    "ymax": 30063.75895517198,
+    "x_m": [
+      0.25085,
+      0.34918
+    ],
+    "ymax_m": 0.008842,
+    "points": "51 by 121"
+  },
+  "label": "estimate",
+  "exit_code": 3,
+  "peak_memory_gib": 4.55,
+  "last_log_line": "Converged eigenpairs: 0",
+  "killed_for_memory": null,
+  "source": "not-run",
+  "growth_rate_written": false,
+  "reason": "The full-plate factorization was not run. biglobal.py used a 51 by 121 window, 30855 unknowns, and Arnoldi for 4 eigenvalues with 100 iterations. Peak resident memory was 4.55 GiB. Last log line: Converged eigenpairs: 0. No eigenvalue was written.",
+  "note": "Any 229 kHz curve is an engineering sketch, not a result. The growth-rate file was not filled with that sketch."
+}

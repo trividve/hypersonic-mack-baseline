@@ -770,7 +770,7 @@ def bl2d_prepro(dgeom = dict(), dphys = dict(), dnum = dict(), compmode = 'direc
     w[:, gh:, 2]     = road[:,:]*vad[:,:] * rhoinf * uinf
     w[:, gh:, 4]     = road[:,:]*Ead[:,:] * rhoinf * einf
 
-    f_init.set_bndbl_2d(w, field, wbd, im)
+    f_init.set_bndbl_2d(w, field, wbd, im, jm, gh)
 
     ######## Restart from a previous solution with exactly the same mesh
     import restart_init as ri
@@ -855,7 +855,7 @@ def bl2d_fromNPZtree(treename, ite = 10, compmode = 'fixed_point', out_dir = 'to
             for rk in rkcoefs:
                 # Boundary on state vector
                 
-                finflow(w,'Ilo',interf1,field,nx,ny,gam,im,jm)
+                finflow(w,'Ilo',interf1,field,nx,ny,gam,im,jm,gh)
                 # finflow(w,'Ilo', interf1, field,im,jm) 
                 fnoref(w,wbd,'Jhi',interf4,nx,ny,gam,gh,im,jm)         
                 foutflow(w,'Ihi', interf2, im, jm, gh)
@@ -917,7 +917,7 @@ def bl2d_fromNPZtree(treename, ite = 10, compmode = 'fixed_point', out_dir = 'to
         dtcoef = 1.
         dw = _np.zeros((im + 2*gh    , jm + 2*gh    , 5), order='F')
         # Boundary on state vector
-        finflow(w,'Ilo',interf1,field,nx,ny,gam,im,jm)
+        finflow(w,'Ilo',interf1,field,nx,ny,gam,im,jm,gh)
         # finflow(w,'Ilo', interf1, field,im,jm)   
         fnoref(w,wbd,'Jhi',interf4,nx,ny,gam,gh,im,jm)       
         foutflow(w,'Ihi', interf2, im, jm, gh)
@@ -948,7 +948,7 @@ def bl2d_fromNPZtree(treename, ite = 10, compmode = 'fixed_point', out_dir = 'to
             w[gh:-gh,gh:-gh,4] += dw[gh:-gh,gh:-gh,4]
 
             # Boundary on state vector
-            finflow(w,'Ilo',interf1,field,nx,ny,gam,im,jm)
+            finflow(w,'Ilo',interf1,field,nx,ny,gam,im,jm,gh)
             # finflow(w,'Ilo', interf1, field,im,jm) 
             fnoref(w,wbd,'Jhi',interf4,nx,ny,gam,gh,im,jm)         
             foutflow(w,'Ihi', interf2, im, jm, gh)
@@ -1015,7 +1015,7 @@ def bl2d_fromNPZtree(treename, ite = 10, compmode = 'fixed_point', out_dir = 'to
 
             # Boundary on state vector
             # finflow(w,'Ilo', interf1, field,im,jm)          
-            finflow(w,'Ilo',interf1,field,nx,ny,gam,im,jm)
+            finflow(w,'Ilo',interf1,field,nx,ny,gam,im,jm,gh)
             fnoref(w,wbd,'Jhi',interf4,nx,ny,gam,gh,im,jm)
             foutflow(w,'Ihi', interf2, im, jm, gh)
             fwall(w,'Jlo', gam, interf3, gh, im, jm)
@@ -1076,7 +1076,7 @@ def bl2d_fromNPZtree(treename, ite = 10, compmode = 'fixed_point', out_dir = 'to
                             # w[-gh:,:,:] = 0.
                             # w[:,-gh:,:] = 0.
             
-                            flininflow(w,wd,'Ilo',interf1,field,nx,ny,gam,im,jm)                
+                            flininflow(w,wd,'Ilo',interf1,field,nx,ny,gam,im,jm,gh)                
                             flinnoref(w,wd,wbd,'Jhi',interf4,nx,ny,gam,gh,im,jm)
                             flinoutflow(w,wd,'Ihi', interf2, im, jm, gh)
                             flinwall(w,wd,'Jlo', gam, interf3, gh, im, jm)
@@ -1124,11 +1124,11 @@ def bl2d_fromNPZtree(treename, ite = 10, compmode = 'fixed_point', out_dir = 'to
                             #     fsch(resm1, wm, x0, y0, nx, ny, xc, yc, vol, volf, gh, cp, cv, prandtl, gam, rgaz, cs, muref, tref, cs, k2, im, jm)               
                             # resd = (res1 - resm1) / (2*epsilon)
 
-                            f_misc.computejacobianfromjv_relaxed(Jac,IA,JA,resd,m,l,k,gh,coefdiag)
+                            f_misc.computejacobianfromjv_relaxed(Jac,IA,JA,resd,m,l,k,gh,im,jm,coefdiag)
                             # if it == ite:
                             #     f_misc.computejacobianfromjv(Jac,IA,JA,resd,m,l,k,gh,im,jm)
                             # else:
-                            #     f_misc.computejacobianfromjv_relaxed(Jac,IA,JA,resd,m,l,k,gh,coefdiag)
+                            #     f_misc.computejacobianfromjv_relaxed(Jac,IA,JA,resd,m,l,k,gh,im,jm,coefdiag)
 
                 ## Remove the zero stored
                 timeinremove = timeit.time.time()
@@ -1157,7 +1157,7 @@ def bl2d_fromNPZtree(treename, ite = 10, compmode = 'fixed_point', out_dir = 'to
                 ksp.destroy()
                 if it==1 or it==2 or it==3:
                     print(psutil.virtual_memory())
-                from mpi4py import MPI
+#                from mpi4py import MPI
                 comm = MPI.COMM_WORLD
                 comm.Barrier()
                 dwtmp = _np.real(dwtmp)
@@ -1234,7 +1234,7 @@ def bl2d_fromNPZtree(treename, ite = 10, compmode = 'fixed_point', out_dir = 'to
                     wd *= 0.
                     f_misc.testvector(wd,m,l,k,gh,im,jm)
 
-                    flininflow(w,wd,'Ilo',interf1,field,nx,ny,gam,im,jm)                
+                    flininflow(w,wd,'Ilo',interf1,field,nx,ny,gam,im,jm,gh)                
                     flinnoref(w,wd,wbd,'Jhi',interf4,nx,ny,gam,gh,im,jm)
                     flinoutflow(w,wd,'Ihi', interf2, im, jm, gh)
                     flinwall(w,wd,'Jlo', gam, interf3, gh, im, jm)

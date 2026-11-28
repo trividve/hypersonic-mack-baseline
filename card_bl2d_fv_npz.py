@@ -26,6 +26,7 @@ import srcfv.f_lin     as f_lin
 import srcfv.f_norm    as f_norm
 import misc.f_misc     as f_misc
 
+import json
 import os
 import sys
 import timeit
@@ -51,7 +52,7 @@ dgeom['xini']    = xini
 out_dir = 'Wksp/'
 treename = 'tree300x150'
 
-ite     = 10
+ite     = 2
 
 cfl     = 1.e10 #very large CFL for Newton method
 freqres = ite/2 # frequency to print residual defined by the integer, here 2
@@ -104,10 +105,25 @@ dphys['musuth']   = 1.716e-5
 dphys['rgaz']     = 287.1
 dphys['Prandtl']  = 0.72
 
-dphys['Mach']     = 4.5  
-dphys['T0']       = 288.  
+dphys['Mach']     = 1  
+dphys['T0']       = 400   
 # dphys['P0']       = 728.312  
 dphys['Runit']    = 3.4e6
+
+# Optional override beside this card. Missing file keeps the defaults above.
+_cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
+if os.path.isfile(_cfg_path):
+    with open(_cfg_path) as _cfg_file:
+        _cfg = json.load(_cfg_file)
+    ite = int(_cfg["ite"])
+    dphys['Mach'] = float(_cfg["Mach"])
+    dphys['T0'] = float(_cfg["T0"])
+    dphys['Runit'] = float(_cfg["Runit"])
+    freqres = ite / 2
+    freqsort = ite / 1
+    dnum['ite'] = ite
+    dnum['freqres'] = freqres
+    dnum['freqsort'] = freqsort
 
 dphys['Lref']     = 1.
 dphys['stateref'] = 'm0_runit_t0'

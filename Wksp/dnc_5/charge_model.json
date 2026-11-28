@@ -1,0 +1,13 @@
+{
+  "label": "model sensitivity, not validated",
+  "type": "localized wall-temperature rise (surrogate for a heated / charged surface patch)",
+  "formula": "T_c(x,y) = T(x,y) + A * T_w(x) * exp(-(y / (c * delta99(x)))**2) for x_start <= x <= x_end; rho_c = rho * T / T_c (pressure unchanged across the layer); u(y) unchanged; outside the patch the profile is untouched. dT_c/dy = 0 at the wall, so the mean flow stays compatible with the adiabatic disturbance BC.",
+  "wall_temperature_rise_fraction": 0.05,
+  "decay_height_over_delta99": 0.2,
+  "patch_x_start_m": 0.2,
+  "patch_x_end_m": 0.4,
+  "approx_wall_temperature_rise_K": 90.5,
+  "applied_to": "profiles.npz (fine 300x150) before local LST; the base flow itself is NOT re-solved",
+  "what_it_is_not": "Not a plasma, electrostatic or EHD model; no charge enters the BROADCAST card. A crude stand-in to test how sensitive the local Mack-mode growth is to a near-wall thermal change over one patch.",
+  "implemented_in": "run_lst.py: apply_charge()"
+}

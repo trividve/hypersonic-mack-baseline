@@ -28,11 +28,13 @@ if __name__ == '__main__':
     wavenumber = _np.array([wave])
 
     # target = -0.1  #0. #-0.1
-    ## Number of eigenvalue to compute
-    nev = 1  
+    ## Number of eigenvalues to compute. Four, not a dense spectrum.
+    nev = 4
+    if len(sys.argv) > 5:
+        nev = int(sys.argv[5])
 
     ## Maximum iterations of the Krylov-Schur method
-    maxits = 30  
+    maxits = 100  
     ## Tolerance of the Krylov-Schur method
     tol = 1.e-5 
 
@@ -60,14 +62,22 @@ if __name__ == '__main__':
     Dz        = pet.createMatPetscCSR(IAdz, JAdz, Jacdz, im*jm*5, im*jm*5, 5*(2*gh+1)**2)
     Dzz       = pet.createMatPetscCSR(IAdz2, JAdz2, Jacdz2, im*jm*5, im*jm*5, 5*(2*gh+1)**2)
 
-    ## Restriction in space of the Jacobian
-    xmin = x[0,0]  
+    ## Restriction in space of the Jacobian.
+    ## Optional argv xmin xmax ymin ymax shrinks this window before the factorization.
+    xmin = x[0,0]
 
     xmax = x[-1,0]
 
     ymin = y[0,0]
 
     ymax = y[0,-1]
+    if len(sys.argv) > 9:
+        xmin = float(sys.argv[6])
+        xmax = float(sys.argv[7])
+        ymin = float(sys.argv[8])
+        ymax = float(sys.argv[9])
+    print('Grid window xmin xmax ymin ymax:', xmin, xmax, ymin, ymax, flush=True)
+    print('nev:', nev, flush=True)
 
     restrixJac = resol.restrix(im, jm, 5, x, y, xmin, xmax, ymin, ymax, square=False)
     Jacredux = restrixJac.transposeMatMult(Jacsurvol.matMult(restrixJac))
@@ -80,6 +90,12 @@ if __name__ == '__main__':
     for k in range(len(wavenumber)):
 
         Jac3D = Jacredux - wavenumber[k]**2 * Dzzredux + wavenumber[k] * 1.j * Dzredux
+
+        nred = Jac3D.getSize()[0]
+        print('Restricted unknowns:', nred, flush=True)
+        if nred > 50000:
+            print('Refusing the full-size factorization.', flush=True)
+            sys.exit(2)
 
         ksp = pet.kspLUPetsc(Jac3D)
 
@@ -96,6 +112,10 @@ if __name__ == '__main__':
 
         Id = pet.createMatIDPetsc(Jac3D.getSize()[0], Jac3D.getSize()[1])
         eigshift, eigenvector, eps = pet.eigPetsc3(comm ,A , Id, Id ,nev=nev,tol=tol,maxits=maxits)
+        if len(eigshift) == 0:
+            print('Complex eigenvalues found: none', flush=True)
+            print('Converged eigenpairs: 0', flush=True)
+            sys.exit(3)
         vals = target + 1./_np.array(eigshift)
         vecRt = pet.computeEigenvector(comm, eigenvector, restrixJac)
         vecR = [vecRt]

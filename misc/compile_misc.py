@@ -17,11 +17,11 @@ for file in files:
 print(s1)
 
 # scheme
-fcompiler = " --fcompiler='intelem' "
-# f90flags  = " --f90flags='-mcmodel=medium -funroll-loops -r8' --opt='-ipo -O3'"
+fcompiler = " --fcompiler='gnu95' "
+# f90flags  = " --f90flags='-mcmodel=medium -funroll-loops -fdefault-real-8' --opt='-O3'"
 # elsA fortran compiler option---------------------
 E_FORTRAN_FLAGS    = ' -fpp -w -w90 -w95 -cm -ip -axCORE-AVX512,CORE-AVX2 -fno-alias -no-vec-guard-write -qopt-streaming-stores=never -qopt-malloc-options=3 '+\
-                     ' -fno-fnalias -convert big_endian -ip -funroll-loops -132 -fp-model strict -r8 -fma -qoverride-limits -unroll0 -O3'
+                     ' -fno-fnalias -convert big_endian -ip -funroll-loops -132 -fp-model strict -fdefault-real-8 -fma -qoverride-limits -unroll0 -O3'
 # fcompiler = " --fcompiler='gnu95' "
 if 'gnu95' in fcompiler:
     # f90flags = "--f90flags='-mcmodel=medium -funroll-loops -fdefault-real-8' --opt='-O3'"

@@ -1,0 +1,71 @@
+{
+  "sentence": "At 0.301 m the 150 by 75 layer is 3.18 mm thick and the wall speed is 24.91 m/s. The 300 by 150 layer at 0.300 m is 4.27 mm thick and the wall speed is 5.84 m/s. Thickness ratio coarse/fine is 0.74. The two meshes agree within a factor of two. xini on the coarse card is 0.012 m so the 5th-order ghost cells stay positive. No 600 by 300 mesh was run.",
+  "xini_coarse_m": 0.012,
+  "fine": {
+    "file": "/home/trivid/cfd/Broadcast/Wksp/dnc_5/state_atcenter_ite10.dat",
+    "im": 300,
+    "jm": 150,
+    "focus_station_m": 0.3000166666666666,
+    "delta99_m": 0.004273654063807201,
+    "wall_speed_m_s": 5.843642702444012
+  },
+  "coarse": {
+    "file": "/home/trivid/cfd/Broadcast/Wksp/dnc_5_coarse/state_atcenter_ite10.dat",
+    "im": 150,
+    "jm": 75,
+    "focus_station_m": 0.3010999999999999,
+    "delta99_m": 0.003181854465328989,
+    "wall_speed_m_s": 24.913528338996315,
+    "stations": [
+      {
+        "station_m": 0.1988333333333333,
+        "delta99_m": 0.002647413886916942,
+        "delta99_estimate_m": 0.0027171951548985063,
+        "delta_ratio": 0.9743186396252166,
+        "wall_speed_m_s": 31.929389600045077,
+        "near_wall_speed_m_s": 96.76561039436724,
+        "du_dy_per_s": 836737.8547841938,
+        "t_wall_k": 1791.8683769216568,
+        "t_freestream_top_k": 413.0854117305841,
+        "tau_measured_pa": 48.64231657672116,
+        "tau_estimate_pa": 45.079781308872235,
+        "tau_ratio": 1.0790273414025584,
+        "u_edge_nd": 1.0123415902567223
+      },
+      {
+        "station_m": 0.3010999999999999,
+        "delta99_m": 0.003181854465328989,
+        "delta99_estimate_m": 0.0033437331637838907,
+        "delta_ratio": 0.9515874352031984,
+        "wall_speed_m_s": 24.913528338996315,
+        "near_wall_speed_m_s": 75.58443598461415,
+        "du_dy_per_s": 653928.7152139992,
+        "t_wall_k": 1799.8759918047267,
+        "t_freestream_top_k": 405.13865469787083,
+        "tau_measured_pa": 38.10970879811494,
+        "tau_estimate_pa": 36.63287629618659,
+        "tau_ratio": 1.0403144020138568,
+        "u_edge_nd": 1.0154045302126173
+      },
+      {
+        "station_m": 0.39943333333333325,
+        "delta99_m": 0.0037603501350111897,
+        "delta99_estimate_m": 0.00385122052209477,
+        "delta_ratio": 0.9764047821821032,
+        "wall_speed_m_s": 21.736381676722697,
+        "near_wall_speed_m_s": 65.92076742487912,
+        "du_dy_per_s": 570217.5064020281,
+        "t_wall_k": 1804.4445817701796,
+        "t_freestream_top_k": 402.7145720461453,
+        "tau_measured_pa": 33.27819807778111,
+        "tau_estimate_pa": 31.805647755981095,
+        "tau_ratio": 1.0462983911881847,
+        "u_edge_nd": 1.016133547307061
+      }
+    ],
+    "exit_code": 0
+  },
+  "thickness_ratio_coarse_over_fine": 0.7445278484928239,
+  "wall_speed_ratio_coarse_over_fine": 4.263355856540754,
+  "agree_within_factor_two": true
+}

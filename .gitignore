@@ -1,0 +1,27 @@
+# Large / regenerable solver dumps (kept on the workstation, not in git)
+Wksp/**/*.dat
+Wksp/**/tree*.npz
+Wksp/**/*.vtk
+Wksp/**/job_previews/
+Wksp/**/biglobal*/
+Wksp/**/*.log
+Wksp/**/preview*.png
+Wksp/**/profile_check.json
+Wksp/**/growth_sketch.npz
+Wksp/**/onset_sketch.json
+# compiled Fortran extensions (rebuild with the compile_*.py scripts)
+*.so
+__pycache__/
+*.pyc
+# environments, editors, node
+node_modules/
+.venv/
+venv/
+.ipynb_checkpoints/
+# backups and scratch
+*backup*/
+*.tar.gz
+*.partial
+site/
+hello.py
+app.py

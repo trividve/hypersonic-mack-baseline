@@ -1,0 +1,50 @@
+{
+  "source": "local-lst",
+  "N_marker": 10.0,
+  "N_marker_note": "N=10 is a calibration choice (quiet-tunnel/flight-like assumption), not a measured transition.",
+  "onset_m": null,
+  "wall": "adiabatic",
+  "wall_temperature_K": null,
+  "peak_frequency_hz": 260000.0,
+  "x_peak_m": 0.28034999999999993,
+  "max_N": 1.0790658302279048,
+  "frequency_of_max_N_hz": 210000.0,
+  "x_m": [
+    0.07975,
+    0.13088333333333332,
+    0.18004999999999996,
+    0.22921666666666662,
+    0.28034999999999993,
+    0.3295166666666666,
+    0.38064999999999993,
+    0.4298166666666666,
+    0.4809499999999999,
+    0.5301166666666665
+  ],
+  "n_envelope": [
+    0.0,
+    0.36803207748357125,
+    0.5369801573999023,
+    0.5369801573999023,
+    0.5369801573999023,
+    0.6136971905392339,
+    0.8246181005694289,
+    0.9125609744544305,
+    0.9540760434492086,
+    1.0790658302279048
+  ],
+  "peak_hz_per_station": [
+    540000.0,
+    430000.0,
+    350000.0,
+    290000.0,
+    260000.0,
+    240000.0,
+    230000.0,
+    210000.0,
+    200000.0,
+    190000.0
+  ],
+  "method": "N(f, x) = integral of max(sigma(f, x), 0) dx (trapezoid over the profile stations, starting at the first station x_m[0]), envelope = max over f. Lower bound because growth upstream of x_m[0] is not counted.",
+  "caveats": "Local parallel-flow LST, 2D, adiabatic, no charge. Base flow not grid-converged. Not the 229 kHz sketch."
+}

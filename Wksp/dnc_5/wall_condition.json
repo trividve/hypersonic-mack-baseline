@@ -1,0 +1,14 @@
+{
+  "condition": "adiabatic",
+  "isothermal": false,
+  "wall_temperature_K": null,
+  "source_file": "card_bl2d_fv_npz.py",
+  "source_line": 95,
+  "evidence_line": "routinew   = 'bc_wall_viscous_adia_2d'",
+  "routine": "bc_wall_viscous_adia_2d",
+  "implementation_file": "srcfv/prepro/bc_wall_viscous.f90",
+  "implementation_evidence": "subroutine bc_wall_viscous_adia_2d ... ! extrap dt/dn = 0 and dp/dn = 0 o2 ; ghost velocity = -interior (no-slip)",
+  "ambiguous": false,
+  "recovery_wall_temperature_K_from_profiles": 1809.53404826532,
+  "note": "No wall temperature is imposed; the wall settles near the adiabatic recovery temperature (mean of extrapolated profile wall values). The project notes doc does not state the wall condition; this comes from the card. LST disturbance BC on this wall: u'=v'=0, dT'/dy=0."
+}
