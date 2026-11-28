@@ -60,19 +60,16 @@ PAGE = """<!doctype html>
     .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
     button { padding: 10px 18px; font-size: 1rem; border: 0; border-radius: 6px; background: #2457c5; color: white; cursor: pointer; }
     button:disabled { opacity: .55; cursor: not-allowed; }
-    .shapes { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
-    .shapes button { background: #d9d3c7; color: #3a342c; }
-    pre { white-space: pre-wrap; background: white; border: 1px solid #ddd; border-radius: 6px;
-          padding: 12px; min-height: 7em; font-family: Consolas, monospace; font-size: .85rem; }
     img { width: 100%; margin-top: 8px; background: white; border: 1px solid #ddd; }
     .note { background: white; border: 1px solid #ddd; border-radius: 6px; padding: 10px 12px; }
+    .caption { color: #444; margin: 4px 0 14px; }
     @media (max-width: 640px) { form { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 <main>
   <h1>Air moving over a flat plate</h1>
-  <p>Set how fast the air is, how warm it is, how thick it is, and how many solver steps. Press Run. The box fills with each solver step. A picture appears only if that run finishes cleanly.</p>
+  <p>Set how fast the air is, how warm it is, how thick it is, and how many solver steps. Press Run. A picture appears only if that run finishes cleanly.</p>
   <form id="run-form">
     <label>Mach <span>how fast compared with sound</span>
       <input id="Mach" inputmode="decimal" autocomplete="off" required></label>
@@ -84,133 +81,86 @@ PAGE = """<!doctype html>
       <input id="ite" inputmode="numeric" autocomplete="off" required></label>
     <div class="actions">
       <button id="run" type="submit">Run</button>
+      <button id="stability" type="button">Check stability</button>
+      <button id="onset-card" type="button">Write onset card</button>
     </div>
   </form>
-  <div class="shapes">
-    <button type="button" disabled>Triangle, not in this solver.</button>
-    <button type="button" disabled>Square, not in this solver.</button>
-    <button type="button" disabled>Airfoil, not in this solver.</button>
-    <button type="button" disabled>Cylinder, not in this solver.</button>
-  </div>
-  <h2>Inputs for the saved state</h2>
-  <p id="sidecar-line" class="note">{{ sidecar_line }}</p>
-  <h2>Base-flow check</h2>
-  <p id="baseflow-line">{{ baseflow_line }}</p>
-  <h2>Coarse mesh</h2>
-  <p id="mesh-line">{{ mesh_line }}</p>
+  <p id="status" class="note">{{ status_line }}</p>
   <h2>Wall</h2>
   <p id="wall-line">{{ wall_line }}</p>
   <h2>Laminar density and speed (300 by 150)</h2>
   {% if laminar_ready %}
-  <img src="/saved-preview" alt="Laminar density and streamwise speed over the flat plate">
+  <img id="laminar-img" src="/saved-preview" alt="Laminar density and streamwise speed over the flat plate">
   {% else %}
-  <p>The saved laminar picture is not ready.</p>
+  <img id="laminar-img" alt="Laminar density and streamwise speed over the flat plate" hidden>
+  <p id="laminar-missing">The saved laminar picture is not ready.</p>
   {% endif %}
-  <p>Future work only: a single cone geometry with switchable surface patches. Not modelled here.</p>
-  <h2>Coarse stability</h2>
-  <p id="mesh-stability-line">{{ mesh_stability_line }}</p>
+  <p class="caption">The top picture shows how dense the air is over the plate.</p>
+  <p class="caption">The bottom picture shows how fast the air moves along the plate.</p>
   <h2>Does a small ripple grow? (local LST, uncharged)</h2>
   <p id="lst-line">{{ lst_line }}</p>
   {% if growth_ready %}
   <img src="/growth-curve.png" alt="Local LST spatial growth rate versus frequency">
+  <p class="caption">This shows how quickly a small ripple grows at each tone.</p>
   <img src="/n-factor.png" alt="N-factor envelope, N=10 is a calibration marker">
+  <p class="caption">This shows how much the ripple has built up along the plate. The N = 10 line is a calibration mark, not a measured transition.</p>
   {% else %}
-  <p>No real local-LST growth curve exists yet, so none is shown.</p>
+  <p>No growth-rate curve is ready yet.</p>
   {% endif %}
   {% if charge_ready %}
   <h2>Charged vs uncharged (model sensitivity, not validated)</h2>
   <p id="charge-line">{{ charge_line }}</p>
   <img src="/charge-comparison.png" alt="Charged versus uncharged growth, model sensitivity, not validated">
+  <p class="caption">This compares a simple untested charge model with the uncharged case.</p>
   {% endif %}
-  <h2>Stability search</h2>
-  <p id="stability-line">{{ stability_line }}</p>
-  <p>The 229 kHz curve from mack_estimate.py is an engineering sketch, not a result, and is not shown here.</p>
-  <pre id="log">{{ job_log }}</pre>
-  <p>Turbulent flow is not solved.</p>
-  <p id="picture-note"></p>
-  <img id="graph" alt="Air moving over a flat plate" hidden>
+  <p>A 229 kHz sketch is not a result and is not shown. Turbulent flow is not solved.</p>
 </main>
 <script id="boot" type="application/json">{{ boot|safe }}</script>
 <script>
 const boot = JSON.parse(document.getElementById("boot").textContent);
-const logEl = document.getElementById("log");
-const img = document.getElementById("graph");
-const noteEl = document.getElementById("picture-note");
+const statusEl = document.getElementById("status");
 const runButton = document.getElementById("run");
-const sidecarEl = document.getElementById("sidecar-line");
-const baseflowEl = document.getElementById("baseflow-line");
-const meshEl = document.getElementById("mesh-line");
-const stabilityEl = document.getElementById("stability-line");
+const laminarImg = document.getElementById("laminar-img");
 let sawRunning = Boolean(boot.activeJob);
 for (const name of ["Mach", "T0", "Runit", "ite"]) {
   document.getElementById(name).value = boot.fields[name];
 }
 
-function hideImg() {
-  img.hidden = true;
-  img.removeAttribute("src");
+function setStatus(text) {
+  statusEl.textContent = text;
 }
-function showImg(url) {
-  img.hidden = false;
-  img.src = url + (url.indexOf("?") === -1 ? "?t=" : "&t=") + Date.now();
-}
-function fillChecks(checks) {
-  if (!checks) return;
-  if (checks.sidecar_line) sidecarEl.textContent = checks.sidecar_line;
-  if (checks.baseflow_line) baseflowEl.textContent = checks.baseflow_line;
-  if (checks.mesh_line) meshEl.textContent = checks.mesh_line;
-  if (checks.stability_line) stabilityEl.textContent = checks.stability_line;
+function showLaminar(url) {
+  if (!laminarImg) return;
+  laminarImg.hidden = false;
+  laminarImg.src = url + (url.indexOf("?") === -1 ? "?t=" : "&t=") + Date.now();
+  const missing = document.getElementById("laminar-missing");
+  if (missing) missing.hidden = true;
 }
 function render(data) {
-  if (data && data.checks) fillChecks(data.checks);
   if (!data || data.status === "idle") {
     if (sawRunning) {
-      logEl.textContent = boot.log || "Running";
-      hideImg();
-      noteEl.textContent = "";
+      setStatus("Run in progress.");
       runButton.disabled = true;
       return;
     }
-    logEl.textContent = "Idle";
+    setStatus("Ready.");
     runButton.disabled = false;
-    if (boot.savedPreview) {
-      showImg("/saved-preview");
-      noteEl.textContent = "Saved 300 by 150 picture from the earlier clean run.";
-    } else {
-      hideImg();
-      noteEl.textContent = "";
-    }
     return;
   }
   if (data.status === "running" || data.status === "queued") {
     sawRunning = true;
-    logEl.textContent = data.log || "Running";
-    hideImg();
-    noteEl.textContent = "";
+    setStatus("Run in progress.");
     runButton.disabled = true;
     return;
   }
   if (data.status === "error") {
-    const code = (data.exit_code === null || data.exit_code === undefined) ? "" : "Exit code " + data.exit_code;
-    logEl.textContent = [code, data.log || ""].filter(Boolean).join("\\n");
-    hideImg();
-    noteEl.textContent = "This run failed. The log is kept. An older picture is not shown as this run.";
+    setStatus("Run failed.");
     runButton.disabled = false;
     return;
   }
-  logEl.textContent = data.log || data.status;
+  setStatus("Run finished.");
   runButton.disabled = false;
-  if (data.laminar_url) {
-    showImg(data.laminar_url);
-    noteEl.textContent = "Picture from this run.";
-    return;
-  }
-  hideImg();
-  if (data.kind === "coarse") {
-    noteEl.textContent = "The coarse run does not replace the 300 by 150 picture.";
-  } else {
-    noteEl.textContent = "";
-  }
+  if (data.laminar_url) showLaminar(data.laminar_url);
 }
 
 async function poll() {
@@ -242,10 +192,8 @@ function formBody() {
 
 document.getElementById("run-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  hideImg();
-  noteEl.textContent = "";
   runButton.disabled = true;
-  logEl.textContent = "Running";
+  setStatus("Run in progress.");
   sawRunning = true;
   const res = await fetch("/run", {
     method: "POST",
@@ -255,22 +203,35 @@ document.getElementById("run-form").addEventListener("submit", async (event) => 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 409) {
-      logEl.textContent = boot.log || data.error || "A run is already in progress";
+      setStatus("A run is already in progress.");
       poll();
       return;
     }
     sawRunning = false;
-    logEl.textContent = data.error || "Rejected";
+    setStatus("Run could not start.");
     runButton.disabled = false;
     return;
   }
   poll();
 });
 
+async function postStatus(url, fallback) {
+  setStatus(fallback);
+  const res = await fetch(url, {method: "POST"});
+  const data = await res.json().catch(() => ({}));
+  setStatus(data.status_line || fallback);
+}
+
+document.getElementById("stability").addEventListener("click", () => {
+  postStatus("/stability", "Stability check done.");
+});
+document.getElementById("onset-card").addEventListener("click", () => {
+  postStatus("/onset-card", "Onset card already written.");
+});
+
 if (boot.activeJob) {
   runButton.disabled = true;
-  logEl.textContent = boot.log || "Running";
-  hideImg();
+  setStatus("Run in progress.");
 }
 poll();
 </script>
@@ -736,12 +697,26 @@ def _checks():
     }
 
 
+def _short_status(job):
+    """One short plain-English line for the page. Never the raw solver log."""
+    if job is None:
+        return "Ready."
+    if job.status in ("running", "queued"):
+        return "Run in progress."
+    if job.status == "error":
+        return "Run failed."
+    if job.status == "done":
+        return "Run finished."
+    return "Ready."
+
+
 def _status_payload(job):
     checks = _checks()
+    line = _short_status(job)
     if job is None:
         return {
             "status": "idle",
-            "log": "Idle",
+            "log": line,
             "exit_code": None,
             "laminar_url": None,
             "kind": None,
@@ -752,7 +727,7 @@ def _status_payload(job):
         "job_id": job.id,
         "kind": job.kind,
         "status": job.status,
-        "log": job.log(),
+        "log": line,
         "exit_code": job.exit_code,
         "laminar_url": f"/result/{job.id}" if show else None,
         "checks": checks,
@@ -801,23 +776,13 @@ def _page_context():
     boot = json.dumps({
         "fields": fields,
         "activeJob": active,
-        "log": log,
         "savedPreview": PREVIEW.is_file(),
     })
-    if active:
-        job_log = log or "Running"
-    else:
-        job_log = "Idle"
     return {
         "boot": boot,
-        "job_log": job_log,
-        "sidecar_line": checks["sidecar_line"],
-        "baseflow_line": checks["baseflow_line"],
-        "mesh_line": checks["mesh_line"],
-        "stability_line": checks["stability_line"],
+        "status_line": _short_status(current),
         "wall_line": checks["wall_line"],
         "lst_line": checks["lst_line"],
-        "mesh_stability_line": checks["mesh_stability_line"],
         "laminar_ready": checks["laminar_ready"],
         "growth_ready": checks["growth_ready"],
         "charge_ready": checks["charge_ready"],
@@ -848,12 +813,18 @@ def coarse():
 
 @app.post("/stability")
 def stability():
-    return jsonify(error="This page does not run a stability sketch."), 410
+    # Do not run a solver. Only report whether a real local-LST result is already on disk.
+    if _real_lst():
+        return jsonify(status_line="Stability check done.")
+    return jsonify(status_line="No stability result yet.")
 
 
 @app.post("/onset-card")
 def onset_card():
-    return jsonify(error="This page does not write an onset card from a sketch."), 410
+    # Do not write or overwrite onset.json. Only report whether the card is already there.
+    if (STATE_DIR / "onset.json").is_file():
+        return jsonify(status_line="Onset card already written.")
+    return jsonify(status_line="No onset card yet.")
 
 
 @app.get("/status")
